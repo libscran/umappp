@@ -9,6 +9,7 @@
 #include "Options.hpp"
 #include "Status.hpp"
 #include "initialize.hpp"
+#include "inverse_transform.hpp"
 
 /**
  * @namespace umappp
