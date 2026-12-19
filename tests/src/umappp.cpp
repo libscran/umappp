@@ -6,6 +6,7 @@
 #endif
 
 #include "umappp/initialize.hpp"
+#include "umappp/inverse_transform.hpp"
 #include "knncolle/knncolle.hpp"
 #include "aarand/aarand.hpp"
 
@@ -88,6 +89,34 @@ TEST_P(UmapTest, Basic) {
         }
     }
     EXPECT_TRUE(max_even[0] < min_odd[0] || max_odd[0] < min_even[0] || max_even[1] < min_odd[1] || max_odd[1] < min_even[1]);
+
+    // Search only the first 80% of the fitted points to reconstruct the last 20%.
+    // The two groups alternate, so both subsets contain equal numbers from each group.
+    {
+        const int nquery = nobs / 5;
+        const int nref = nobs - nquery;
+        umappp::Options opt;
+        opt.num_neighbors = k;
+        std::vector<double> reconstructed(nquery * ndim);
+        umappp::inverse_transform(
+            ndim, nref, data.data(),  // Only the first nref observations are indexed.
+            outdim, output.data(), *builder,
+            nquery, output.data() + nref * outdim,  // Queries start after the last indexed point, so none can retrieve itself.
+            reconstructed.data(), opt
+        );
+
+        const double tolerance = 0.5;
+        for (int i = 0; i < nquery; ++i) {
+            double squared_error = 0;
+            for (int d = 0; d < ndim; ++d) {
+                const double truth = data[(nref + i) * ndim + d];
+                const double diff = reconstructed[i * ndim + d] - truth;
+                squared_error += diff * diff;
+            }
+            const double rmse = std::sqrt(squared_error / ndim);
+            EXPECT_LT(rmse, tolerance);
+        }
+    }
 
     // Same results if we ran it from the top.
     {

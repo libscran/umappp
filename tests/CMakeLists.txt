@@ -28,6 +28,7 @@ add_executable(
     src/neighbor_similarities.cpp
     src/optimize_layout.cpp
     src/find_ab.cpp
+    src/inverse_transform.cpp
     src/umappp.cpp
 )
 
@@ -54,6 +55,7 @@ decorate_executable(libtest)
 add_executable(
     cuspartest 
     src/umappp.cpp
+    src/inverse_transform.cpp
     src/spectral_init.cpp
     src/optimize_layout.cpp
 )
